@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ course.name }} - Paradise Nursery Online</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-success px-4">
+  <span class="navbar-brand fw-bold fs-4">🎓 Online Course App</span>
+  <div>
+    {% if user.is_authenticated %}
+      <span class="text-white me-3">Welcome, {{ user.first_name }}</span>
+      <a href="{% url 'onlinecourse:logout' %}" class="btn btn-outline-light btn-sm">Logout</a>
+    {% else %}
+      <a href="{% url 'onlinecourse:login' %}" class="btn btn-outline-light btn-sm me-2">Login</a>
+      <a href="{% url 'onlinecourse:registration' %}" class="btn btn-light btn-sm">Register</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="container my-5">
+
+  <!-- Course Header -->
+  <div class="card shadow mb-4">
+    <div class="row g-0">
+      <div class="col-md-4">
+        {% if course.image %}
+          <img src="{{ course.image.url }}" class="img-fluid rounded-start h-100 object-fit-cover" alt="{{ course.name }}"/>
+        {% else %}
+          <div class="bg-success d-flex align-items-center justify-content-center h-100 rounded-start" style="min-height:200px;">
+            <span class="text-white fs-1">📚</span>
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-md-8">
+        <div class="card-body p-4">
+          <h1 class="card-title text-success fw-bold">{{ course.name }}</h1>
+          <p class="card-text text-muted">{{ course.description }}</p>
+          <p class="text-muted"><small>Published: {{ course.pub_date }}</small></p>
+          <p>Total Enrolled: <strong>{{ course.total_enrollment }}</strong></p>
+          {% if is_enrolled %}
+            <span class="badge bg-success fs-6">✓ Enrolled</span>
+          {% else %}
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'onlinecourse:enroll' course.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Enroll Now</button>
+              </form>
+            {% else %}
+              <a href="{% url 'onlinecourse:login' %}" class="btn btn-outline-success">Login to Enroll</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lessons Section -->
+  <h2 class="text-success mb-3">📖 Course Lessons</h2>
+
+  {% if is_enrolled %}
+  <form method="post" action="{% url 'onlinecourse:submit' course.id %}">
+    {% csrf_token %}
+  {% endif %}
+
+    {% for lesson in course.lesson_set.all %}
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0">Lesson {{ lesson.order }}: {{ lesson.title }}</h5>
+      </div>
+      <div class="card-body">
+        <p>{{ lesson.content }}</p>
+
+        <!-- Questions for each lesson -->
+        {% for question in lesson.question_set.all %}
+        <div class="mt-3 p-3 border rounded bg-light">
+          <p class="fw-bold text-dark">Q: {{ question.content }} <span class="badge bg-secondary">{{ question.grade }} pts</span></p>
+          {% for choice in question.choice_set.all %}
+          <div class="form-check">
+            <input
+              class="form-check-input"
+              type="checkbox"
+              name="choice{{ question.id }}"
+              value="{{ choice.id }}"
+              id="choice_{{ choice.id }}"
+            />
+            <label class="form-check-label" for="choice_{{ choice.id }}">
+              {{ choice.content }}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+
+      </div>
+    </div>
+    {% empty %}
+    <p class="text-muted">No lessons available yet.</p>
+    {% endfor %}
+
+  {% if is_enrolled %}
+    <div class="text-center mt-4">
+      <button type="submit" class="btn btn-success btn-lg px-5">Submit Exam</button>
+    </div>
+  </form>
+  {% endif %}
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

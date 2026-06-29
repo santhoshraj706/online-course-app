@@ -1,0 +1,46 @@
+from django.contrib import admin
+from .models import Course, Lesson, Instructor, Learner, Question, Choice, Submission
+
+
+# Task 2: ChoiceInline
+class ChoiceInline(admin.StackedInline):
+    model = Choice
+    extra = 2
+
+
+# Task 2: QuestionInline
+class QuestionInline(admin.StackedInline):
+    model = Question
+    extra = 2
+
+
+# Task 2: QuestionAdmin
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = [ChoiceInline]
+    list_display = ['content', 'course', 'grade']
+    list_filter = ['course']
+    search_fields = ['content']
+
+
+# Task 2: LessonAdmin
+class LessonAdmin(admin.ModelAdmin):
+    inlines = [QuestionInline]
+    list_display = ['title', 'order', 'course']
+    list_filter = ['course']
+    search_fields = ['title']
+
+
+class CourseAdmin(admin.ModelAdmin):
+    inlines = [LessonAdmin]
+    list_display = ['name', 'pub_date', 'total_enrollment']
+    list_filter = ['pub_date']
+    search_fields = ['name', 'description']
+
+
+admin.site.register(Course)
+admin.site.register(Lesson, LessonAdmin)
+admin.site.register(Instructor)
+admin.site.register(Learner)
+admin.site.register(Question, QuestionAdmin)
+admin.site.register(Choice)
+admin.site.register(Submission)
